@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -13,6 +15,17 @@ import 'shop.dart';
 // 📍 지도 탐색 화면 - OpenStreetMap 지도 + 샵 핀 + 예약 채널(네이버/카톡/인스타) 연결
 // 처음엔 지도만 보이고, 핀을 누르면 하단에 샵 카드가 뜸 (빈 곳을 누르면 닫힘)
 // ---------------------------------------------------------------------------
+// 화면을 cellPx 칸으로 나눠 같은 칸의 샵끼리 한 묶음 (칸이 지도 좌표에 고정돼서 움직여도 묶음이 안 흔들림)
+List<List<PublicShop>> clusterByScreenCell(Iterable<PublicShop> shops, double zoom, double cellPx) {
+  final lngCell = cellPx * 360 / (256 * math.pow(2, zoom.floor()));
+  final latCell = lngCell * 0.8; // 서울·부산 위도(약 37°)에선 화면에서 위도 1도가 경도 1도보다 1.25배 길어서
+  final cells = <(int, int), List<PublicShop>>{};
+  for (final place in shops) {
+    cells.putIfAbsent(((place.lat / latCell).floor(), (place.lng / lngCell).floor()), () => []).add(place);
+  }
+  return cells.values.toList();
+}
+
 class MultiChannelMapExplorerScreen extends StatefulWidget {
   final List<Shop> shops;
   // '이 샵으로 예약 양식 쓰기' (shop·category만 담아서 넘김)
@@ -37,8 +50,10 @@ class _MultiChannelMapExplorerScreenState extends State<MultiChannelMapExplorerS
   // 이 배율 이상 확대하면 모든 핀에 샵 이름 표시
   static const double _labelZoom = 17;
   // 공공데이터 샵이 수만 곳이라 화면 안에 있는 것만, 어느 정도 확대했을 때만 그림
-  static const double _minPinZoom = 13;
-  static const int _maxPins = 600;
+  static const double _minPinZoom = 11;
+  // 이 배율보다 작으면 화면에서 가까운(약 60px 안) 샵끼리 묶어 숫자로 표시
+  static const double _clusterUntilZoom = 16;
+  static const double _clusterCellPx = 60;
   double _zoom = 15;
   LatLngBounds? _visibleBounds;
   bool get _showAllLabels => _zoom >= _labelZoom;
@@ -53,9 +68,12 @@ class _MultiChannelMapExplorerScreenState extends State<MultiChannelMapExplorerS
     if (bounds == null || _zoom < _minPinZoom) return const [];
     return _filteredPublic
         .where((place) => bounds.contains(LatLng(place.lat, place.lng)))
-        .take(_maxPins)
         .toList();
   }
+
+  List<List<PublicShop>> get _clusters => _zoom >= _clusterUntilZoom
+      ? [for (final place in _visiblePublic) if (place != _selectedPublic) [place]]
+      : clusterByScreenCell(_visiblePublic.where((place) => place != _selectedPublic), _zoom, _clusterCellPx);
 
   void _updateCamera(MapCamera camera) {
     setState(() {
@@ -195,13 +213,15 @@ class _MultiChannelMapExplorerScreenState extends State<MultiChannelMapExplorerS
             // 모든 샵은 같은 점으로 표시, 누르거나 크게 확대하면 이름표로 바뀜 (고른 샵은 맨 위에)
             MarkerLayer(
               markers: [
-                for (final place in _visiblePublic)
-                  if (place != _selectedPublic)
+                for (final group in _clusters)
+                  if (group.length > 1)
+                    _buildClusterMarker(group)
+                  else
                     _buildMarker(
-                      point: LatLng(place.lat, place.lng),
-                      label: '${place.category.split(' ').first} ${place.name}',
+                      point: LatLng(group.single.lat, group.single.lng),
+                      label: '${group.single.category.split(' ').first} ${group.single.name}',
                       isSelected: false,
-                      onTap: () => _onPublicTap(place),
+                      onTap: () => _onPublicTap(group.single),
                     ),
                 for (final shop in filteredShops)
                   if (shop != _selectedShop)
@@ -575,6 +595,36 @@ class _MultiChannelMapExplorerScreenState extends State<MultiChannelMapExplorerS
       child: GestureDetector(
         onTap: onTap,
         child: Center(child: showLabel ? _buildNamePin(label, isSelected) : _buildDot()),
+      ),
+    );
+  }
+
+  // 묶음: 샵 수를 적은 동그라미, 누르면 그 자리로 두 단계 확대
+  Marker _buildClusterMarker(List<PublicShop> group) {
+    final center = LatLng(
+      group.map((place) => place.lat).reduce((a, b) => a + b) / group.length,
+      group.map((place) => place.lng).reduce((a, b) => a + b) / group.length,
+    );
+    final size = group.length < 10 ? 30.0 : group.length < 100 ? 36.0 : 44.0;
+    return Marker(
+      point: center,
+      width: size,
+      height: size,
+      child: GestureDetector(
+        onTap: () => _mapController.move(center, _zoom + 2),
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: pinitAccent.withValues(alpha: 0.9),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2),
+            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 3, offset: Offset(0, 1))],
+          ),
+          child: Text(
+            group.length > 999 ? '999+' : '${group.length}',
+            style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+          ),
+        ),
       ),
     );
   }
