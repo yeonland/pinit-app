@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'favorites.dart';
 import 'instagram_embed.dart';
+import 'my_reference.dart';
 import 'pinit_colors.dart';
 
 // 이미지를 불러오지 못했을 때 보여줄 회색 자리표시
@@ -42,11 +43,7 @@ void showDesignDetailSheet(
                 child: SizedBox(
                   width: double.infinity,
                   height: 200,
-                  child: Image.network(
-                    item['img']!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => imagePlaceholder(),
-                  ),
+                  child: referenceImage(item),
                 ),
               ),
             const SizedBox(height: 14),

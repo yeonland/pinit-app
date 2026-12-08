@@ -10,6 +10,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:pinit_app/instagram_embed.dart';
 import 'package:pinit_app/main.dart';
 import 'package:pinit_app/map_explorer_screen.dart';
+import 'package:pinit_app/public_shop.dart';
 import 'package:pinit_app/reservation.dart';
 import 'package:pinit_app/shop.dart';
 
@@ -401,6 +402,21 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pump();
     expect(find.text("'없는샵' 이름의 샵을 찾지 못했어요."), findsOneWidget);
+  });
+
+  test('지도 샵 묶기: 화면에서 가까운 샵끼리 한 묶음, 확대하면 갈라짐', () {
+    PublicShop at(String id, double lat, double lng) =>
+        PublicShop(id: id, name: id, category: '💅 네일', address: '', floor: '', lat: lat, lng: lng);
+    final shops = [
+      at('a', 37.4980, 127.0276),
+      at('b', 37.4981, 127.0277), // a 바로 옆 (약 15m)
+      at('c', 37.5100, 127.0600), // 약 3km 떨어짐
+    ];
+    // 배율 15: 60px ≈ 270m 칸 → a·b는 한 묶음, c는 따로
+    final groups = clusterByScreenCell(shops, 15, 60);
+    expect(groups.map((g) => g.length).toList()..sort(), [1, 2]);
+    // 배율 19: 60px ≈ 14m 칸 → 셋 다 따로
+    expect(clusterByScreenCell(shops, 19, 60).length, 3);
   });
 
   test('샵 예약 채널 링크 만들기', () {
