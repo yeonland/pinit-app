@@ -19,3 +19,13 @@ class InstagramPost extends StatelessWidget {
     );
   }
 }
+
+// 피드 카드용 미리보기: 웹이 아니면 임베드를 못 띄우므로 기존 카드 그대로
+class InstagramThumb extends StatelessWidget {
+  final String url;
+  final Widget fallback;
+  const InstagramThumb({super.key, required this.url, required this.fallback});
+
+  @override
+  Widget build(BuildContext context) => fallback;
+}

@@ -6,6 +6,7 @@ import 'designs.dart';
 import 'favorites.dart';
 import 'home_screen.dart';
 import 'map_explorer_screen.dart';
+import 'instagram_embed.dart';
 import 'my_reference.dart';
 import 'pinit_colors.dart';
 import 'reference_board_screen.dart';
@@ -568,8 +569,11 @@ class _PinItPickScreenState extends State<PinItPickScreen> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  // 사진이 없는 인스타 게시물 디자인은 계정 이름 카드로 표시
-                  referenceImage(item),
+                  // 인스타 게시물 디자인은 공식 임베드를 축소해 실제 사진을 바로 보여줌
+                  if (item['instagram'] case final post?)
+                    InstagramThumb(url: post, fallback: referenceImage(item))
+                  else
+                    referenceImage(item),
                   // 🔖 보관한 디자인 표시 (우측 상단)
                   if (widget.favorites.isFavorite(item))
                     const Positioned(

@@ -1,6 +1,7 @@
 import 'dart:js_interop';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show PlatformViewHitTestBehavior;
 import 'package:web/web.dart' as web;
 
 import 'instagram_embed.dart';
@@ -60,19 +61,83 @@ class _InstagramPostState extends State<InstagramPost> {
   }
 }
 
+// 피드 카드용 미리보기: 공식 임베드를 카드 크기로 축소해서 사진이 바로 보이게
+class InstagramThumb extends StatefulWidget {
+  final String url;
+  final Widget fallback;
+  const InstagramThumb({super.key, required this.url, required this.fallback});
+
+  @override
+  State<InstagramThumb> createState() => _InstagramThumbState();
+}
+
+class _InstagramThumbState extends State<InstagramThumb> {
+  bool _loaded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final embedUrl = instagramEmbedUrl(widget.url);
+    if (embedUrl == null) return widget.fallback;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // 임베드 최소 폭(326px)으로 그린 뒤 브라우저 CSS로 카드 폭에 맞게 축소 · 위쪽(계정 줄 + 사진)부터 보임
+        // (Flutter FittedBox로 줄이면 웹에서 iframe 클리핑이 깨져 빈 칸이 됨)
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final scale = width / 326;
+            return HtmlElementView.fromTagName(
+              key: ValueKey(width), // 카드 폭이 바뀌면 배율을 다시 계산
+              tagName: 'div',
+              // 카드 탭이 임베드에 먹히지 않고 Flutter로 전달돼 상세 화면을 열도록
+              hitTestBehavior: PlatformViewHitTestBehavior.transparent,
+              onElementCreated: (Object element) {
+                final box = element as web.HTMLDivElement
+                  ..style.overflow = 'hidden'
+                  ..style.pointerEvents = 'none';
+                final iframe = web.HTMLIFrameElement()
+                  ..src = embedUrl
+                  ..setAttribute('scrolling', 'no') // 축소된 카드에 스크롤바가 보이지 않게
+                  ..style.border = 'none'
+                  ..style.width = '326px'
+                  ..style.height = '${constraints.maxHeight / scale}px'
+                  ..style.transformOrigin = '0 0'
+                  ..style.transform = 'scale($scale)';
+                iframe.addEventListener(
+                  'load',
+                  ((web.Event _) {
+                    if (mounted) setState(() => _loaded = true);
+                  }).toJS,
+                );
+                box.append(iframe);
+              },
+            );
+          },
+        ),
+        if (!_loaded) const _LoadingCover(compact: true),
+      ],
+    );
+  }
+}
+
 class _LoadingCover extends StatelessWidget {
-  const _LoadingCover();
+  final bool compact;
+  const _LoadingCover({this.compact = false});
 
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
       color: Theme.of(context).cardColor,
-      child: const Column(
+      child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3)),
-          SizedBox(height: 12),
-          Text('인스타그램 게시물 불러오는 중…', style: TextStyle(fontSize: 13, color: Colors.grey)),
+          const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3)),
+          if (!compact) ...const [
+            SizedBox(height: 12),
+            Text('인스타그램 게시물 불러오는 중…', style: TextStyle(fontSize: 13, color: Colors.grey)),
+          ],
         ],
       ),
     );
