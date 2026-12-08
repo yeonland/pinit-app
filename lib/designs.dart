@@ -1,6 +1,6 @@
 // 핀잇 픽 디자인 목록
 // 앞 3개: 실제 샵의 인스타그램 게시물 (사진 대신 공식 임베드로 표시, 'account'는 원작자 계정)
-// 나머지: 예시 샵 · 임의 이미지
+// 나머지: 예시 샵 (사진이 없어 카테고리 아이콘 + '사진 준비 중'으로 표시)
 // category는 shop.dart의 shopCategories 중 하나
 // price는 시작 가격 (가격대 필터가 숫자만 뽑아 쓰므로 '~' 뒤에 숫자를 쓰지 않음)
 const List<Map<String, String>> pinitDesigns = [
@@ -41,7 +41,6 @@ const List<Map<String, String>> pinitDesigns = [
     'category': '💅 네일',
     'keyword': '#시럽네일',
     'tag': '#이달의아트',
-    'img': 'https://picsum.photos/300/300?random=1',
   },
   {
     'shop': '달콤케이크',
@@ -50,7 +49,6 @@ const List<Map<String, String>> pinitDesigns = [
     'category': '🎂 케이크',
     'keyword': '#생일케이크',
     'tag': '#레터링',
-    'img': 'https://picsum.photos/300/300?random=2',
   },
   {
     'shop': '잉크타투',
@@ -59,7 +57,6 @@ const List<Map<String, String>> pinitDesigns = [
     'category': '🎨 타투',
     'keyword': '#미니타투',
     'tag': '#레터링',
-    'img': 'https://picsum.photos/300/300?random=3',
   },
   {
     'shop': '글램래쉬',
@@ -68,7 +65,6 @@ const List<Map<String, String>> pinitDesigns = [
     'category': '👁️ 속눈썹',
     'keyword': '#속눈썹펌',
     'tag': '#이달의아트',
-    'img': 'https://picsum.photos/300/300?random=4',
   },
   {
     'shop': '블룸아뜰리에',
@@ -77,7 +73,6 @@ const List<Map<String, String>> pinitDesigns = [
     'category': '💐 꽃집',
     'keyword': '#꽃다발',
     'tag': '#생일케이크',
-    'img': 'https://picsum.photos/300/300?random=5',
   },
   {
     'shop': '모모네일',
@@ -86,7 +81,6 @@ const List<Map<String, String>> pinitDesigns = [
     'category': '💅 네일',
     'keyword': '#시럽네일',
     'tag': '#이달의아트',
-    'img': 'https://picsum.photos/300/300?random=6',
   },
   {
     'shop': '베이크미',
@@ -95,7 +89,6 @@ const List<Map<String, String>> pinitDesigns = [
     'category': '🎂 케이크',
     'keyword': '#생일케이크',
     'tag': '#레터링',
-    'img': 'https://picsum.photos/300/300?random=7',
   },
   {
     'shop': '네일디자인',
@@ -104,7 +97,6 @@ const List<Map<String, String>> pinitDesigns = [
     'category': '💅 네일',
     'keyword': '#시럽네일',
     'tag': '#이달의아트',
-    'img': 'https://picsum.photos/300/300?random=8',
   },
   {
     'shop': '타투스튜디오',
@@ -113,7 +105,6 @@ const List<Map<String, String>> pinitDesigns = [
     'category': '🎨 타투',
     'keyword': '#미니타투',
     'tag': '#레터링',
-    'img': 'https://picsum.photos/300/300?random=9',
   },
   {
     'shop': '뮤즈메이크업',
@@ -122,7 +113,6 @@ const List<Map<String, String>> pinitDesigns = [
     'category': '💄 메이크업',
     'keyword': '#촬영메이크업',
     'tag': '#이달의아트',
-    'img': 'https://picsum.photos/300/300?random=10',
   },
   {
     'shop': '글로우룸',
@@ -131,6 +121,5 @@ const List<Map<String, String>> pinitDesigns = [
     'category': '💄 메이크업',
     'keyword': '#촬영메이크업',
     'tag': '#이달의아트',
-    'img': 'https://picsum.photos/300/300?random=11',
   },
 ];

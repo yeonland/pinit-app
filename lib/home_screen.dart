@@ -93,7 +93,7 @@ class HomeScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
           child: Column(
             children: [
-              Text(emoji, style: const TextStyle(fontSize: 34)),
+              Icon(categoryIcons[category], size: 34, color: pinitAccent),
               const SizedBox(height: 8),
               Text(
                 name,

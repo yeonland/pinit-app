@@ -621,7 +621,8 @@ class _PinItPickScreenState extends State<PinItPickScreen> {
                 height: 32,
                 child: Row(
                   children: [
-                    Expanded(child: _buildSaveButton(item)),
+                    // 저장은 아이콘만: 좁은 카드에서 「양식 쓰기」 글자가 잘리지 않게
+                    SizedBox(width: 40, child: _buildSaveButton(item)),
                     const SizedBox(width: 6),
                     Expanded(
                       child: OutlinedButton.icon(
@@ -649,15 +650,15 @@ class _PinItPickScreenState extends State<PinItPickScreen> {
   // 보관함 저장 버튼 (저장되면 채워진 코랄 버튼으로 바뀜)
   Widget _buildSaveButton(Map<String, String> item) {
     final isSaved = widget.favorites.isFavorite(item);
-    return FilledButton.icon(
-      style: FilledButton.styleFrom(
+    return IconButton.filled(
+      tooltip: isSaved ? '보관함에서 빼기' : '보관함에 저장',
+      style: IconButton.styleFrom(
         backgroundColor: isSaved ? pinitAccent : pinitAccent.withValues(alpha: 0.12),
         foregroundColor: isSaved ? Colors.white : pinitAccentDark,
         padding: EdgeInsets.zero,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
-      icon: Icon(isSaved ? Icons.bookmark : Icons.bookmark_border, size: 16),
-      label: Text(isSaved ? '저장됨' : '저장', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+      icon: Icon(isSaved ? Icons.bookmark : Icons.bookmark_border, size: 18),
       onPressed: () {
         widget.favorites.toggle(item);
         ScaffoldMessenger.of(context)

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show IconData, Icons;
 import 'package:latlong2/latlong.dart';
 
 // 지도 기준점: 강남역
@@ -45,6 +46,16 @@ class Shop {
 
 // 앞 3개: 뷰티(몸에 직접 받는 시술) / 뒤 3개: 주문 제작
 const List<String> shopCategories = ['💅 네일', '👁️ 속눈썹', '💄 메이크업', '🎂 케이크', '💐 꽃집', '🎨 타투'];
+
+// 카테고리 아이콘 (이모지는 웹에서 네모로 깨질 수 있어서 화면에는 아이콘을 씀)
+const Map<String, IconData> categoryIcons = {
+  '💅 네일': Icons.back_hand_outlined,
+  '👁️ 속눈썹': Icons.visibility_outlined,
+  '💄 메이크업': Icons.brush_outlined,
+  '🎂 케이크': Icons.cake_outlined,
+  '💐 꽃집': Icons.local_florist_outlined,
+  '🎨 타투': Icons.draw_outlined,
+};
 
 // 샵 목록
 // 좌표는 OpenStreetMap 도로 데이터 기준 추정값 (실제 건물과 최대 100m 정도 차이 가능)

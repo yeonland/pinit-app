@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'design_detail_sheet.dart';
 import 'favorites.dart';
 import 'pinit_colors.dart';
+import 'shop.dart';
 
 // ---------------------------------------------------------------------------
 // 📎 내가 직접 추가한 레퍼런스 (인스타 링크 · 캡처 사진)
@@ -64,6 +65,7 @@ Widget referenceImage(Map<String, String> item) {
       errorBuilder: (context, error, stackTrace) => imagePlaceholder(),
     );
   }
+  if (!isMyReference(item)) return _noPhoto(item['category']);
   return Container(
     color: instagramPink.withValues(alpha: 0.08),
     child: Column(
@@ -77,6 +79,21 @@ Widget referenceImage(Map<String, String> item) {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: instagramPink),
         ),
+      ],
+    ),
+  );
+}
+
+// 사진이 아직 없는 예시 디자인: 엉뚱한 임의 사진 대신 카테고리 아이콘
+Widget _noPhoto(String? category) {
+  return Container(
+    color: pinitAccent.withValues(alpha: 0.08),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(categoryIcons[category] ?? Icons.image_outlined, color: pinitAccent, size: 32),
+        const SizedBox(height: 6),
+        const Text('사진 준비 중', style: TextStyle(fontSize: 12, color: pinitAccentDark)),
       ],
     ),
   );
