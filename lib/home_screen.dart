@@ -121,7 +121,7 @@ class HomeScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: hasShops ? pinitAccentDark : Colors.grey,
+                    color: hasShops ? pinitAccent : Colors.grey,
                   ),
                 ),
               ),

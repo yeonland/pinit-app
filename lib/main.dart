@@ -43,7 +43,7 @@ class _PinItAppState extends State<PinItApp> {
         brightness: Brightness.light,
         fontFamily: '11StreetGothic',
         colorSchemeSeed: pinitAccent,
-        scaffoldBackgroundColor: const Color(0xFFF9F9F9),
+        scaffoldBackgroundColor: pinitBackground,
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.white,
           foregroundColor: Colors.black,
@@ -52,7 +52,7 @@ class _PinItAppState extends State<PinItApp> {
         ),
         bottomNavigationBarTheme: const BottomNavigationBarThemeData(
           backgroundColor: Colors.white,
-          selectedItemColor: pinitAccentDark,
+          selectedItemColor: pinitAccent,
           unselectedItemColor: Colors.grey,
         ),
       ),
@@ -69,7 +69,7 @@ class _PinItAppState extends State<PinItApp> {
         ),
         bottomNavigationBarTheme: const BottomNavigationBarThemeData(
           backgroundColor: Color(0xFF1E1E1E),
-          selectedItemColor: pinitAccent,
+          selectedItemColor: pinitAccentOnDark,
           unselectedItemColor: Colors.grey,
         ),
       ),
@@ -512,7 +512,7 @@ class _PinItPickScreenState extends State<PinItPickScreen> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: _priceRange == _priceAll ? null : pinitAccentDark,
+                          color: _priceRange == _priceAll ? null : pinitAccent,
                         ),
                       ),
                       const Icon(Icons.expand_more, size: 18),
@@ -629,7 +629,7 @@ class _PinItPickScreenState extends State<PinItPickScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: pinitAccentDark,
+                          foregroundColor: pinitAccent,
                           side: const BorderSide(color: pinitAccent),
                           padding: EdgeInsets.zero,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -656,7 +656,7 @@ class _PinItPickScreenState extends State<PinItPickScreen> {
       tooltip: isSaved ? '보관함에서 빼기' : '보관함에 저장',
       style: IconButton.styleFrom(
         backgroundColor: isSaved ? pinitAccent : pinitAccent.withValues(alpha: 0.12),
-        foregroundColor: isSaved ? Colors.white : pinitAccentDark,
+        foregroundColor: isSaved ? Colors.white : pinitAccent,
         padding: EdgeInsets.zero,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
@@ -684,7 +684,7 @@ Widget pinitChip({
     label: Text(
       label,
       style: TextStyle(
-        color: isSelected ? pinitAccentDark : null,
+        color: isSelected ? pinitAccent : null,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         fontSize: 12,
       ),
@@ -979,7 +979,7 @@ class _ReservationFormScreenState extends State<ReservationFormScreen> {
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(double.infinity, 48),
               alignment: Alignment.centerLeft,
-              foregroundColor: _selectedDate == null ? null : pinitAccentDark,
+              foregroundColor: _selectedDate == null ? null : pinitAccent,
               side: BorderSide(color: _selectedDate == null ? Colors.grey.withValues(alpha: 0.4) : pinitAccent),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
