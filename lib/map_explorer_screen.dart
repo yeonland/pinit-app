@@ -209,10 +209,36 @@ class _MultiChannelMapExplorerScreenState extends State<MultiChannelMapExplorerS
             TileLayer(
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               userAgentPackageName: 'com.example.pinit_app',
+              // 지도 색을 빼고 밝게 → 코랄 핀과 내 위치가 눈에 먼저 들어오도록
+              tileBuilder: (context, tileWidget, tile) => ColorFiltered(
+                colorFilter: const ColorFilter.matrix([
+                  0.25, 0.6, 0.1, 0, 30, //
+                  0.25, 0.6, 0.1, 0, 30,
+                  0.25, 0.6, 0.1, 0, 30,
+                  0, 0, 0, 1, 0,
+                ]),
+                child: tileWidget,
+              ),
             ),
             // 모든 샵은 같은 점으로 표시, 누르거나 크게 확대하면 이름표로 바뀜 (고른 샵은 맨 위에)
             MarkerLayer(
               markers: [
+                // 내 위치: 거리 계산 기준인 강남역 (shortcut: 실제 GPS 아님, 위치 권한 붙일 때 geolocator로 교체)
+                Marker(
+                  point: gangnamStation,
+                  width: 24,
+                  height: 24,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E88E5),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 3),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x551E88E5), blurRadius: 0, spreadRadius: 6),
+                      ],
+                    ),
+                  ),
+                ),
                 for (final group in _clusters)
                   if (group.length > 1)
                     _buildClusterMarker(group)
