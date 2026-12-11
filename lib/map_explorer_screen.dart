@@ -274,7 +274,7 @@ class _MultiChannelMapExplorerScreenState extends State<MultiChannelMapExplorerS
                 prefixIcon: const Icon(Icons.search, size: 20, color: Colors.grey),
                 suffixIcon: IconButton(
                   tooltip: '검색',
-                  icon: const Icon(Icons.arrow_forward, size: 20, color: pinitAccentDark),
+                  icon: const Icon(Icons.arrow_forward, size: 20, color: pinitAccent),
                   onPressed: () => _search(_searchController.text),
                 ),
                 border: InputBorder.none,
@@ -309,7 +309,7 @@ class _MultiChannelMapExplorerScreenState extends State<MultiChannelMapExplorerS
                       ),
                       selected: _selectedCategory == category,
                       onSelected: (_) => _selectCategory(category),
-                      selectedColor: pinitAccentDark,
+                      selectedColor: pinitAccent,
                       backgroundColor: Colors.white,
                       side: BorderSide.none,
                       elevation: 3,
@@ -648,9 +648,9 @@ class _MultiChannelMapExplorerScreenState extends State<MultiChannelMapExplorerS
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: isSelected ? pinitAccentDark : Colors.white,
+        color: isSelected ? pinitAccent : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: pinitAccentDark, width: 1.5),
+        border: Border.all(color: pinitAccent, width: 1.5),
         boxShadow: const [
           BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
         ],
@@ -660,7 +660,7 @@ class _MultiChannelMapExplorerScreenState extends State<MultiChannelMapExplorerS
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          color: isSelected ? Colors.white : pinitAccentDark,
+          color: isSelected ? Colors.white : pinitAccent,
           fontSize: 11,
           fontWeight: FontWeight.bold,
         ),

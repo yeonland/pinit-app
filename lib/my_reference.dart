@@ -93,7 +93,7 @@ Widget _noPhoto(String? category) {
       children: [
         Icon(categoryIcons[category] ?? Icons.image_outlined, color: pinitAccent, size: 32),
         const SizedBox(height: 6),
-        const Text('사진 준비 중', style: TextStyle(fontSize: 12, color: pinitAccentDark)),
+        const Text('사진 준비 중', style: TextStyle(fontSize: 12, color: pinitAccent)),
       ],
     ),
   );
@@ -157,7 +157,7 @@ void showMyReferenceSheet(
                   ),
                   if (link != null)
                     TextButton.icon(
-                      style: TextButton.styleFrom(foregroundColor: pinitAccentDark),
+                      style: TextButton.styleFrom(foregroundColor: pinitAccent),
                       icon: const Icon(Icons.open_in_new, size: 16),
                       label: const Text('원본 보기'),
                       onPressed: () => _openLink(sheetContext, link, '원본'),
@@ -166,7 +166,7 @@ void showMyReferenceSheet(
               ),
               Text(
                 item['keyword'] ?? '#내 레퍼런스',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: pinitAccentDark),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: pinitAccent),
               ),
               if (item['memo'] != null) ...[
                 const SizedBox(height: 4),

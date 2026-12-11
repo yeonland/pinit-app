@@ -64,7 +64,7 @@ void showDesignDetailSheet(
                   builder: (context, _) {
                     final isFavorite = favorites.isFavorite(item);
                     return TextButton.icon(
-                      style: TextButton.styleFrom(foregroundColor: pinitAccentDark),
+                      style: TextButton.styleFrom(foregroundColor: pinitAccent),
                       icon: Icon(isFavorite ? Icons.bookmark : Icons.bookmark_border),
                       label: Text(isFavorite ? '보관함에 있음' : '보관함에 저장'),
                       onPressed: () => favorites.toggle(item),
