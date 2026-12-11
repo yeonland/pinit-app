@@ -41,7 +41,7 @@ class _PinItAppState extends State<PinItApp> {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.light,
-        fontFamily: 'Pretendard',
+        fontFamily: '11StreetGothic',
         colorSchemeSeed: pinitAccent,
         scaffoldBackgroundColor: const Color(0xFFF9F9F9),
         appBarTheme: const AppBarTheme(
@@ -58,7 +58,7 @@ class _PinItAppState extends State<PinItApp> {
       ),
       darkTheme: ThemeData(
         brightness: Brightness.dark,
-        fontFamily: 'Pretendard',
+        fontFamily: '11StreetGothic',
         colorSchemeSeed: pinitAccent,
         scaffoldBackgroundColor: const Color(0xFF121212),
         appBarTheme: const AppBarTheme(

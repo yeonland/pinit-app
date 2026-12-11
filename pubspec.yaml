@@ -67,17 +67,14 @@ flutter:
   assets:
     - assets/data/public_shops.json
 
-  # 한글 폰트: 웹에서 '꽃' 같은 글자가 네모로 깨져서 넣음 (tool/subset_fonts.py로 자주 쓰는 글자만 남김)
+  # 한글 폰트: 웹에서 '꽃' 같은 글자가 네모로 깨져서 넣음
+  # 11번가 고딕 (11번가㈜, 무료·상업 사용 가능, 수정 금지라 원본 그대로 + 라이선스 동봉)
   fonts:
-    - family: Pretendard
+    - family: 11StreetGothic
       fonts:
-        - asset: assets/fonts/Pretendard-Regular.otf
-        - asset: assets/fonts/Pretendard-SemiBold.otf
-          weight: 600
-        - asset: assets/fonts/Pretendard-Bold.otf
+        - asset: assets/fonts/11STREET_Gothic_regular.otf
+        - asset: assets/fonts/11STREET_Gothic_bold.otf
           weight: 700
-        - asset: assets/fonts/Pretendard-ExtraBold.otf
-          weight: 800
 
   # To add assets to your application, add an assets section, like this:
   # assets:
