@@ -243,6 +243,16 @@ void main() {
     expect(find.text('아직 예약이 없어요'), findsOneWidget);
   });
 
+  testWidgets('지난 예약 기록하기를 누르면 기록 모드 양식이 열린다', (WidgetTester tester) async {
+    await tester.pumpWidget(const PinItApp());
+    await tester.tap(find.text('내 예약'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('지난 예약 기록하기'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('다녀온 날짜 & 시간'), findsOneWidget);
+  });
+
   testWidgets('보관함에 저장하면 하단 보관함 탭에 모이고 피드에 표시가 생긴다', (WidgetTester tester) async {
     await tester.pumpWidget(const PinItApp());
     await tester.tap(find.text('디자인'));

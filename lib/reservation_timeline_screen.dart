@@ -10,6 +10,7 @@ class ReservationTimelineScreen extends StatelessWidget {
   final void Function(Reservation reservation, int step) onStepChanged;
   final ValueChanged<Reservation> onDelete;
   final VoidCallback onBrowse; // 비어 있을 때 핀잇 픽으로 이동
+  final VoidCallback onAddRecord; // 이미 다녀온 예약을 직접 추가
 
   const ReservationTimelineScreen({
     super.key,
@@ -17,7 +18,16 @@ class ReservationTimelineScreen extends StatelessWidget {
     required this.onStepChanged,
     required this.onDelete,
     required this.onBrowse,
+    required this.onAddRecord,
   });
+
+  Widget _addRecordButton() {
+    return OutlinedButton.icon(
+      onPressed: onAddRecord,
+      icon: const Icon(Icons.add, size: 18),
+      label: const Text('지난 예약 기록하기'),
+    );
+  }
 
   String _formatDate(DateTime date) {
     const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
@@ -49,6 +59,8 @@ class ReservationTimelineScreen extends StatelessWidget {
                 onPressed: onBrowse,
                 child: const Text('디자인 둘러보기'),
               ),
+              const SizedBox(height: 8),
+              _addRecordButton(),
             ],
           ),
         ),
@@ -64,6 +76,8 @@ class ReservationTimelineScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
+        Align(alignment: Alignment.centerRight, child: _addRecordButton()),
+        const SizedBox(height: 8),
         if (upcoming.isNotEmpty) ...[
           _sectionHeader('다가오는 예약', upcoming.length),
           for (var i = 0; i < upcoming.length; i++)

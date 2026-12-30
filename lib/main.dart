@@ -136,13 +136,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   // '예약 문의하기'를 누르면 예약 양식 화면을 띄움 (design이 없으면 빈 양식)
-  void _openReservationForm([Map<String, String>? design]) {
+  void _openReservationForm([Map<String, String>? design, bool isRecord = false]) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (routeContext) => Scaffold(
           appBar: AppBar(
             title: Text(
-              design?['shop'] == null ? '예약 양식 작성' : '${design!['shop']} 예약 양식',
+              isRecord
+                  ? '지난 예약 기록하기'
+                  : design?['shop'] == null
+                      ? '예약 양식 작성'
+                      : '${design!['shop']} 예약 양식',
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
           ),
@@ -152,6 +156,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               constraints: const BoxConstraints(maxWidth: 600),
               child: ReservationFormScreen(
                 design: design,
+                isRecord: isRecord,
                 onSaved: _addReservation,
                 onViewTimeline: () {
                   Navigator.of(routeContext).popUntil((route) => route.isFirst);
@@ -219,6 +224,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           _designCategory = null;
           _selectedIndex = _designTab;
         }),
+        onAddRecord: () => _openReservationForm(null, true),
       ),
     ];
 
@@ -704,10 +710,12 @@ class ReservationFormScreen extends StatefulWidget {
   final Map<String, String>? design;
   final ValueChanged<Reservation> onSaved; // 메시지 복사 시 타임라인에 저장
   final VoidCallback onViewTimeline;
+  final bool isRecord; // 내 예약에서 '지난 예약 기록하기'로 열면 기록 모드로 시작
 
   const ReservationFormScreen({
     super.key,
     this.design,
+    this.isRecord = false,
     required this.onSaved,
     required this.onViewTimeline,
   });
@@ -739,6 +747,7 @@ class _ReservationFormScreenState extends State<ReservationFormScreen> {
   DateTime? _selectedDate;
   String? _selectedTime;
   bool _isCustomTime = false; // '직접 입력'을 고르면 칸에 자유롭게 입력
+  late bool _isRecord = widget.isRecord; // 이미 다녀온 시술 기록: 지난 날짜 선택 + 문의 없이 바로 저장
 
   // 네일 옵션
   String? _removal; // 기존 젤 제거
@@ -796,11 +805,12 @@ class _ReservationFormScreenState extends State<ReservationFormScreen> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
+    // 예약 문의는 오늘부터 90일 뒤까지, 기록은 1년 전부터 오늘까지
     final picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDate ?? now.add(const Duration(days: 1)),
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 90)),
+      initialDate: _selectedDate ?? (_isRecord ? now : now.add(const Duration(days: 1))),
+      firstDate: _isRecord ? now.subtract(const Duration(days: 365)) : now,
+      lastDate: _isRecord ? now : now.add(const Duration(days: 90)),
     );
     if (picked != null) {
       setState(() {
@@ -839,7 +849,7 @@ class _ReservationFormScreenState extends State<ReservationFormScreen> {
     return buffer.toString();
   }
 
-  Reservation _buildReservation(_Channel channel) {
+  Reservation _buildReservation(String channel, {int step = 0}) {
     return Reservation(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       shop: _shopController.text.trim(),
@@ -848,19 +858,35 @@ class _ReservationFormScreenState extends State<ReservationFormScreen> {
       img: widget.design?['img'],
       date: _selectedDate!,
       time: _timeText!,
-      channel: channel.name,
+      channel: channel,
+      step: step,
     );
   }
 
-  void _submit(_Channel channel) {
+  // 날짜·시간·필수 칸이 다 채워졌는지
+  bool _validate() {
     final isValid = _formKey.currentState!.validate();
     if (_selectedDate == null || _timeText == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('희망 날짜와 시간을 선택해주세요.')),
+        SnackBar(content: Text(_isRecord ? '다녀온 날짜와 시간을 선택해주세요.' : '희망 날짜와 시간을 선택해주세요.')),
       );
-      return;
+      return false;
     }
-    if (!isValid) return;
+    return isValid;
+  }
+
+  // 기록 모드: 문의 메시지 없이 '방문 완료'로 바로 저장
+  void _saveRecord() {
+    if (!_validate()) return;
+    widget.onSaved(_buildReservation('기록', step: reservationSteps.length - 1));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('기록했어요! 지난 예약에 추가됐어요.')),
+    );
+    widget.onViewTimeline(); // 저장하면 바로 내 예약으로
+  }
+
+  void _submit(_Channel channel) {
+    if (!_validate()) return;
 
     final message = _buildMessage();
     showModalBottomSheet(
@@ -914,7 +940,7 @@ class _ReservationFormScreenState extends State<ReservationFormScreen> {
                     final messenger = ScaffoldMessenger.of(context);
                     final navigator = Navigator.of(sheetContext);
                     // 복사가 실패해도 예약은 타임라인에 남도록 먼저 저장
-                    widget.onSaved(_buildReservation(channel));
+                    widget.onSaved(_buildReservation(channel.name));
                     var copied = true;
                     try {
                       await Clipboard.setData(ClipboardData(text: message));
@@ -972,7 +998,19 @@ class _ReservationFormScreenState extends State<ReservationFormScreen> {
               ),
             ),
 
-          _sectionTitle(numbered('방문 희망 날짜 & 시간')),
+          _sectionTitle(numbered(_isRecord ? '다녀온 날짜 & 시간' : '방문 희망 날짜 & 시간')),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: pinitChip(
+              label: '✅ 이미 다녀왔어요 (기록만 남기기)',
+              isSelected: _isRecord,
+              onSelected: () => setState(() {
+                _isRecord = !_isRecord;
+                _selectedDate = null; // 예약/기록은 고를 수 있는 날짜 범위가 달라서 초기화
+              }),
+            ),
+          ),
+          const SizedBox(height: 10),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(double.infinity, 48),
@@ -1082,10 +1120,35 @@ class _ReservationFormScreenState extends State<ReservationFormScreen> {
           ],
           TextFormField(
             controller: _memoController,
-            decoration: _inputDecoration('예: 약지만 파츠를 분홍색으로 바꾸고 싶어요 / 손톱이 짧아요'),
+            decoration: _inputDecoration(const {
+                  '🎂 케이크': '예: 레터링은 "우리 100일 축하해 ♡" / "지민아 생일 축하해"로 해주세요',
+                  '🎨 타투': '예: 손목 안쪽에 2cm 정도로 작게 하고 싶어요',
+                  '👁️ 속눈썹': '예: 자연스럽게 / 눈이 예민한 편이에요',
+                  '💐 꽃집': '예: 부모님 결혼기념일 선물이라 따뜻한 색으로 해주세요',
+                  '💄 메이크업': '예: 웨딩 촬영용이에요 / 피부가 건조한 편이에요',
+                }[widget.design?['category']] ??
+                '예: 약지만 파츠를 분홍색으로 바꾸고 싶어요 / 손톱이 짧아요'),
             maxLines: 3,
           ),
 
+          if (_isRecord) ...[
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: pinitAccent,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                icon: const Icon(Icons.bookmark_added_outlined, size: 18),
+                label: const Text('기록 저장하기', style: TextStyle(fontWeight: FontWeight.bold)),
+                onPressed: _saveRecord,
+              ),
+            ),
+            const SizedBox(height: 16),
+          ] else ...[
           _sectionTitle(numbered('예약자 정보')),
           TextFormField(
             controller: _nameController,
@@ -1109,6 +1172,7 @@ class _ReservationFormScreenState extends State<ReservationFormScreen> {
             const SizedBox(height: 8),
           ],
           const SizedBox(height: 16),
+          ],
         ],
       ),
     );
