@@ -67,6 +67,15 @@ flutter:
   assets:
     - assets/data/public_shops.json
 
+  # 한글 폰트: 웹에서 '꽃' 같은 글자가 네모로 깨져서 넣음
+  # 11번가 고딕 (11번가㈜, 무료·상업 사용 가능, 수정 금지라 원본 그대로 + 라이선스 동봉)
+  fonts:
+    - family: 11StreetGothic
+      fonts:
+        - asset: assets/fonts/11STREET_Gothic_regular.otf
+        - asset: assets/fonts/11STREET_Gothic_bold.otf
+          weight: 700
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
